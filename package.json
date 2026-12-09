@@ -1,0 +1,15 @@
+{
+  "name": "arrow-pulse",
+  "version": "1.0.0",
+  "description": "Stateless tournament period and seed server for Arrowlock",
+  "private": true,
+  "main": "dist/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/period.test.js dist-test/config.test.js dist-test/app.test.js"
+  },
+  "dependencies": { "fastify": "^5.0.0" },
+  "devDependencies": { "@types/node": "^20.0.0", "typescript": "^5.6.0" }
+}
