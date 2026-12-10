@@ -13,7 +13,7 @@ Tiny stateless Node.js (TypeScript, Fastify) server for the Arrowlock Android ga
   "server_time": "2026-12-10T08:15:00Z",
   "tournaments": {
     "daily":   { "period_id": "2026-12-10", "starts_at": "2026-12-10T07:00:00Z", "ends_at": "2026-12-11T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": null, "closes_at": "2026-12-11T06:00:00Z", "phase": "open" },
-    "weekly":  { "period_id": "2026-W50",   "starts_at": "2026-12-06T07:00:00Z", "ends_at": "2026-12-13T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": null },
+    "weekly":  { "period_id": "2026-W50",   "starts_at": "2026-12-06T07:00:00Z", "ends_at": "2026-12-13T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": null, "closes_at": "2026-12-13T06:00:00Z", "phase": "open" },
     "monthly": { "period_id": "2026-12",    "starts_at": "2026-12-01T07:00:00Z", "ends_at": "2027-01-01T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": "CgkI...", "closes_at": "2027-01-01T06:00:00Z", "phase": "open" }
   }
 }

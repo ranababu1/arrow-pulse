@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- README example for the weekly tournament now shows `closes_at` and `phase`.
+
 ## 1.1.0 - 2026-12-10
 
 ### Added
