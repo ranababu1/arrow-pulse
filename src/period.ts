@@ -8,16 +8,34 @@
 // Source: https://developers.google.com/games/services/common/concepts/leaderboards
 
 export const RESET_OFFSET_HOURS = -7;
+
+/**
+ * Length of the results window at the end of every period. During the last
+ * RESULTS_WINDOW_MINUTES before ends_at the period is in phase "results"
+ * (play is closed and the period's winners are shown); before that it is "open".
+ */
+export const RESULTS_WINDOW_MINUTES = 60;
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 const OFFSET_MS = RESET_OFFSET_HOURS * HOUR;
 
 export type TournamentKind = 'daily' | 'weekly' | 'monthly';
+export type Phase = 'open' | 'results';
 
 export interface Period {
   period_id: string;
   starts_at: string;
   ends_at: string;
+}
+
+/** closes_at = ends_at minus the results window. */
+export function closesAt(p: Period): string {
+  return iso(Date.parse(p.ends_at) - RESULTS_WINDOW_MINUTES * 60_000);
+}
+
+/** "open" before closes_at, "results" from closes_at until ends_at. */
+export function phaseAt(p: Period, nowMs: number): Phase {
+  return nowMs < Date.parse(closesAt(p)) ? 'open' : 'results';
 }
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');

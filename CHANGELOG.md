@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-10
+
+### Added
+- `closes_at` (ends_at minus 1 hour) and `phase` (`open` / `results`) on every tournament in `GET /v1/tournaments`, for a 1-hour winners window before each reset. Window length is `RESULTS_WINDOW_MINUTES` in `src/period.ts`.
+- Tests for the 05:59:59Z, 06:00:00Z, 06:59:59Z and 07:00:00Z boundaries of daily, weekly and monthly periods.
+
 ## 1.0.0 - 2026-12-10
 
 ### Added

@@ -1,6 +1,6 @@
 import Fastify, { FastifyInstance } from 'fastify';
 import { makeSeed } from './config';
-import { iso, periodFor, TournamentKind } from './period';
+import { closesAt, iso, periodFor, phaseAt, TournamentKind } from './period';
 
 export interface AppOptions {
   seedSecret: string;
@@ -36,6 +36,8 @@ export function buildApp(opts: AppOptions): FastifyInstance {
         ends_at: p.ends_at,
         seed: makeSeed(opts.seedSecret, kind, p.period_id),
         leaderboard_id: kind === 'monthly' ? opts.monthlyLeaderboards[p.period_id] ?? null : null,
+        closes_at: closesAt(p),
+        phase: phaseAt(p, now),
       };
     }
     reply.header('Cache-Control', 'no-store');

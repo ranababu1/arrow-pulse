@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyPeriod, weeklyPeriod, monthlyPeriod } from './period';
+import { dailyPeriod, weeklyPeriod, monthlyPeriod, closesAt, phaseAt, periodFor, RESULTS_WINDOW_MINUTES, TournamentKind } from './period';
 
 const t = (s: string) => Date.parse(s);
 const len = (p: { starts_at: string; ends_at: string }) => (Date.parse(p.ends_at) - Date.parse(p.starts_at)) / 3600_000;
@@ -106,3 +106,31 @@ test('monthly: year rollover and leap February', () => {
   assert.equal(feb.ends_at, '2028-03-01T07:00:00Z');
   assert.equal(len(feb), 29 * 24);
 });
+
+test('RESULTS_WINDOW_MINUTES is 60', () => assert.equal(RESULTS_WINDOW_MINUTES, 60));
+
+// Each case: an end boundary (07:00Z) for the period kind; checks phase and period around it.
+const ends: Record<TournamentKind, { end: string; id: string; nextId: string }> = {
+  daily: { end: '2026-12-11', id: '2026-12-10', nextId: '2026-12-11' },
+  weekly: { end: '2026-12-13', id: '2026-W50', nextId: '2026-W51' },
+  monthly: { end: '2027-01-01', id: '2026-12', nextId: '2027-01' },
+};
+for (const kind of ['daily', 'weekly', 'monthly'] as TournamentKind[]) {
+  const { end, id, nextId } = ends[kind];
+  test(`${kind}: closes_at is ends_at - 1h and phase flips at 06:00Z`, () => {
+    const cases: [string, string, string][] = [
+      ['05:59:59', id, 'open'],
+      ['06:00:00', id, 'results'],
+      ['06:59:59', id, 'results'],
+      ['07:00:00', nextId, 'open'],
+    ];
+    for (const [time, expectId, expectPhase] of cases) {
+      const now = t(`${end}T${time}Z`);
+      const p = periodFor(kind, now);
+      assert.equal(p.period_id, expectId, `${kind} ${time} id`);
+      assert.equal(phaseAt(p, now), expectPhase, `${kind} ${time} phase`);
+      assert.equal(closesAt(p), new Date(Date.parse(p.ends_at) - 3600_000).toISOString().replace('.000', ''));
+    }
+    assert.equal(closesAt(periodFor(kind, t(`${end}T06:30:00Z`))), `${end}T06:00:00Z`);
+  });
+}

@@ -18,7 +18,7 @@ test('GET /v1/tournaments: shape, headers, seeds', async () => {
   assert.deepEqual(Object.keys(b.tournaments), ['daily', 'weekly', 'monthly']);
   for (const k of ['daily', 'weekly', 'monthly'] as const) {
     const x = b.tournaments[k];
-    assert.deepEqual(Object.keys(x), ['period_id', 'starts_at', 'ends_at', 'seed', 'leaderboard_id']);
+    assert.deepEqual(Object.keys(x), ['period_id', 'starts_at', 'ends_at', 'seed', 'leaderboard_id', 'closes_at', 'phase']);
     assert.match(x.seed, /^[0-9a-f]{64}$/);
     assert.equal(x.seed, makeSeed(SECRET, k, x.period_id));
     assert.match(x.starts_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
@@ -27,6 +27,10 @@ test('GET /v1/tournaments: shape, headers, seeds', async () => {
   assert.equal(b.tournaments.daily.period_id, '2026-12-10');
   assert.equal(b.tournaments.weekly.period_id, '2026-W50');
   assert.equal(b.tournaments.monthly.period_id, '2026-12');
+  assert.equal(b.tournaments.daily.closes_at, '2026-12-11T06:00:00Z');
+  assert.equal(b.tournaments.weekly.closes_at, '2026-12-13T06:00:00Z');
+  assert.equal(b.tournaments.monthly.closes_at, '2027-01-01T06:00:00Z');
+  for (const k of ['daily', 'weekly', 'monthly']) assert.equal(b.tournaments[k].phase, 'open');
   assert.equal(b.tournaments.daily.leaderboard_id, null);
   assert.equal(b.tournaments.weekly.leaderboard_id, null);
   assert.equal(b.tournaments.monthly.leaderboard_id, 'CgkIdec');
@@ -64,4 +68,15 @@ test('unknown routes return 404 JSON; CORS header present', async () => {
   const pre = await app.inject({ method: 'OPTIONS', url: '/v1/tournaments' });
   assert.equal(pre.statusCode, 204);
   await app.close();
+});
+
+test('results phase via the API keeps the same period and seed', async () => {
+  const at = (iso: string) => buildApp({ seedSecret: SECRET, monthlyLeaderboards: {}, clock: () => Date.parse(iso) });
+  const a1 = at('2026-12-11T06:30:00Z');
+  const b = (await a1.inject({ method: 'GET', url: '/v1/tournaments' })).json();
+  assert.equal(b.tournaments.daily.phase, 'results');
+  assert.equal(b.tournaments.daily.period_id, '2026-12-10');
+  assert.equal(b.tournaments.daily.seed, makeSeed(SECRET, 'daily', '2026-12-10'));
+  assert.equal(b.tournaments.weekly.phase, 'open');
+  await a1.close();
 });

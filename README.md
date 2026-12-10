@@ -12,9 +12,9 @@ Tiny stateless Node.js (TypeScript, Fastify) server for the Arrowlock Android ga
 {
   "server_time": "2026-12-10T08:15:00Z",
   "tournaments": {
-    "daily":   { "period_id": "2026-12-10", "starts_at": "2026-12-10T07:00:00Z", "ends_at": "2026-12-11T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": null },
+    "daily":   { "period_id": "2026-12-10", "starts_at": "2026-12-10T07:00:00Z", "ends_at": "2026-12-11T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": null, "closes_at": "2026-12-11T06:00:00Z", "phase": "open" },
     "weekly":  { "period_id": "2026-W50",   "starts_at": "2026-12-06T07:00:00Z", "ends_at": "2026-12-13T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": null },
-    "monthly": { "period_id": "2026-12",    "starts_at": "2026-12-01T07:00:00Z", "ends_at": "2027-01-01T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": "CgkI..." }
+    "monthly": { "period_id": "2026-12",    "starts_at": "2026-12-01T07:00:00Z", "ends_at": "2027-01-01T07:00:00Z", "seed": "<64 lowercase hex>", "leaderboard_id": "CgkI...", "closes_at": "2027-01-01T06:00:00Z", "phase": "open" }
   }
 }
 ```
@@ -32,6 +32,16 @@ Periods mirror the Google Play Games Services leaderboard resets. Google documen
 | monthly | 1st 00:00 → 1st of next month 00:00 (UTC-7) | `YYYY-MM` |
 
 An instant exactly on a boundary belongs to the new period.
+
+### Results window (`closes_at`, `phase`)
+
+The last `RESULTS_WINDOW_MINUTES` (60, in `src/period.ts`) of every period is a results window:
+
+- `closes_at` = `ends_at` minus 60 minutes (so 06:00Z for every tournament).
+- `phase` is `"open"` while `server_time < closes_at`, and `"results"` while `closes_at <= server_time < ends_at`.
+- During the results hour, `period_id`, `seed`, `starts_at` and `ends_at` still describe the period that is closing, so the game shows that period's winners. At `ends_at` (07:00Z) the next period starts in phase `"open"`.
+
+These two fields were added after the first release; clients that ignore them are unaffected.
 
 ### Weekly `period_id` rule
 
